@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>SalaryIQ — AI Salary Intelligence Platform</title>
+  <meta name="description" content="Predict salaries, discover skill value, and analyse market trends with AI. Built for tech professionals."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── NAVBAR ───────────────────────────────────────── -->
+<nav class="navbar" id="navbar">
+  <div class="nav-brand" onclick="showView('home')" style="cursor:pointer">
+    <div class="nav-logo-wrap"><span class="logo-bolt">⚡</span></div>
+    <span class="nav-title">Salary<span class="grad-text">IQ</span></span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-btn active" id="nav-home"      onclick="showView('home')">Home</button>
+    <button class="nav-btn"        id="nav-predict"   onclick="showView('predict')">Predict</button>
+    <button class="nav-btn"        id="nav-skills"    onclick="showView('skills')">Skill Lab</button>
+    <button class="nav-btn"        id="nav-dashboard" onclick="showView('dashboard')">Dashboard</button>
+  </div>
+  <button class="cta-pill" onclick="showView('predict')">Get Prediction →</button>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     VIEW: HOME
+════════════════════════════════════════════════════ -->
+<section class="view active" id="view-home">
+
+  <div class="hero">
+    <!-- Animated mesh gradient background -->
+    <div class="mesh-bg">
+      <div class="mesh-orb o1"></div>
+      <div class="mesh-orb o2"></div>
+      <div class="mesh-orb o3"></div>
+      <div class="mesh-orb o4"></div>
+    </div>
+
+    <div class="hero-inner">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot"></span>
+        AI-Powered &middot; 3,000+ Salaries &middot; 5 Countries
+      </div>
+
+      <h1 class="hero-h1">
+        <span class="line1">Know Your Market</span>
+        <span class="line2 grad-text">Value. Instantly.</span>
+      </h1>
+      <p class="hero-sub">The only salary tool that shows you which skills actually move the needle — backed by real ML predictions, not averages.</p>
+
+      <div class="hero-btns">
+        <button class="btn-glow" onclick="showView('predict')" id="hero-predict-btn">⚡ Predict My Salary</button>
+        <button class="btn-outline" onclick="showView('skills')" id="hero-skills-btn">🔬 Explore Skill Lab</button>
+      </div>
+
+      <!-- Live stats ribbon -->
+      <div class="stats-ribbon">
+        <div class="ribbon-stat">
+          <div class="rs-val grad-text" id="home-avg">Loading…</div>
+          <div class="rs-label">Avg Market Salary</div>
+        </div>
+        <div class="ribbon-div"></div>
+        <div class="ribbon-stat">
+          <div class="rs-val grad-text" id="home-max">Loading…</div>
+          <div class="rs-label">Peak Salary</div>
+        </div>
+        <div class="ribbon-div"></div>
+        <div class="ribbon-stat">
+          <div class="rs-val grad-text" id="home-r2">Loading…</div>
+          <div class="rs-label">Model Accuracy</div>
+        </div>
+        <div class="ribbon-div"></div>
+        <div class="ribbon-stat">
+          <div class="rs-val grad-text">3,000</div>
+          <div class="rs-label">Data Points</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature grid -->
+  <div class="home-features">
+    <div class="feat-card fc-purple" id="fc1" onclick="showView('predict')">
+      <div class="fc-icon">🎯</div>
+      <h3>Salary Predictor</h3>
+      <p>XGBoost model with 99% R² accuracy across 12 dimensions of your profile</p>
+      <div class="fc-arrow">→</div>
+    </div>
+    <div class="feat-card fc-cyan" id="fc2" onclick="showView('skills')">
+      <div class="fc-icon">🔬</div>
+      <h3>Skill Lab</h3>
+      <p>See exactly how much each skill boosts your salary + future-proof scores</p>
+      <div class="fc-arrow">→</div>
+    </div>
+    <div class="feat-card fc-green" id="fc3" onclick="showView('dashboard')">
+      <div class="fc-icon">📊</div>
+      <h3>Market Dashboard</h3>
+      <p>6 interactive charts on salary trends across roles, industries and countries</p>
+      <div class="fc-arrow">→</div>
+    </div>
+    <div class="feat-card fc-amber" id="fc4">
+      <div class="fc-icon">📈</div>
+      <h3>Percentile Rank</h3>
+      <p>Every prediction comes with your percentile rank vs the full market dataset</p>
+      <div class="fc-arrow">→</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     VIEW: PREDICT
+════════════════════════════════════════════════════ -->
+<section class="view" id="view-predict">
+  <div class="predict-grid">
+
+    <!-- Left: form -->
+    <div class="predict-left">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Your Profile</h2>
+          <p>Fill your details for an instant AI prediction</p>
+        </div>
+
+        <form id="predict-form" onsubmit="handlePredict(event)">
+
+          <div class="form-row2">
+            <div class="fg" id="fg-job_title">
+              <label>Job Title</label>
+              <div class="sel-wrap">
+                <select id="job_title" required>
+                  <option value="">Select role…</option>
+                  <option>Data Scientist</option>
+                  <option>Data Engineer</option>
+                  <option>ML Engineer</option>
+                  <option>Data Analyst</option>
+                  <option>Product Manager</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg" id="fg-job_level">
+              <label>Job Level</label>
+              <div class="sel-wrap">
+                <select id="job_level" required>
+                  <option value="">Select…</option>
+                  <option>Junior</option>
+                  <option>Mid</option>
+                  <option>Senior</option>
+                  <option>Lead</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row2">
+            <div class="fg" id="fg-experience_level">
+              <label>Experience Level</label>
+              <div class="sel-wrap">
+                <select id="experience_level" required>
+                  <option value="">Select…</option>
+                  <option value="EN">Entry (EN)</option>
+                  <option value="MI">Mid (MI)</option>
+                  <option value="SE">Senior (SE)</option>
+                  <option value="EX">Executive (EX)</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg" id="fg-education_level">
+              <label>Education</label>
+              <div class="sel-wrap">
+                <select id="education_level" required>
+                  <option value="">Select…</option>
+                  <option value="High School">High School</option>
+                  <option value="Bachelors">Bachelor's</option>
+                  <option value="Masters">Master's</option>
+                  <option value="PhD">PhD</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row2">
+            <div class="fg" id="fg-company_industry">
+              <label>Industry</label>
+              <div class="sel-wrap">
+                <select id="company_industry" required>
+                  <option value="">Select…</option>
+                  <option>Tech</option>
+                  <option>Finance</option>
+                  <option>Healthcare</option>
+                  <option>Retail</option>
+                  <option>Education</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg" id="fg-company_size">
+              <label>Company Size</label>
+              <div class="sel-wrap">
+                <select id="company_size" required>
+                  <option value="">Select…</option>
+                  <option value="S">Small (S)</option>
+                  <option value="M">Medium (M)</option>
+                  <option value="L">Large (L)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row2">
+            <div class="fg" id="fg-company_location">
+              <label>Company Country</label>
+              <div class="sel-wrap">
+                <select id="company_location" required>
+                  <option value="">Select…</option>
+                  <option value="US">🇺🇸 USA</option>
+                  <option value="CA">🇨🇦 Canada</option>
+                  <option value="GB">🇬🇧 UK</option>
+                  <option value="DE">🇩🇪 Germany</option>
+                  <option value="IN">🇮🇳 India</option>
+                  <option value="AU">🇦🇺 Australia</option>
+                  <option value="FR">🇫🇷 France</option>
+                  <option value="SG">🇸🇬 Singapore</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg" id="fg-employee_residence">
+              <label>Your Residence</label>
+              <div class="sel-wrap">
+                <select id="employee_residence" required>
+                  <option value="">Select…</option>
+                  <option value="US">🇺🇸 USA</option>
+                  <option value="CA">🇨🇦 Canada</option>
+                  <option value="GB">🇬🇧 UK</option>
+                  <option value="DE">🇩🇪 Germany</option>
+                  <option value="IN">🇮🇳 India</option>
+                  <option value="AU">🇦🇺 Australia</option>
+                  <option value="FR">🇫🇷 France</option>
+                  <option value="SG">🇸🇬 Singapore</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sliders -->
+          <div class="fg">
+            <label>
+              Years of Experience
+              <span class="slider-badge" id="yoe-val">5 yrs</span>
+            </label>
+            <div class="slider-wrap">
+              <input type="range" id="years_of_experience" min="0" max="25" value="5"
+                     oninput="document.getElementById('yoe-val').textContent=this.value+' yrs'"/>
+              <div class="slider-ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span></div>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label>
+              Remote Work Ratio
+              <span class="slider-badge" id="remote-val">Hybrid 50%</span>
+            </label>
+            <div class="slider-wrap">
+              <input type="range" id="remote_ratio" min="0" max="100" step="50" value="50"
+                     oninput="updateRemoteLabel(this.value)"/>
+              <div class="slider-ticks"><span>Onsite</span><span>Hybrid</span><span>Remote</span></div>
+            </div>
+          </div>
+
+          <!-- Skills chips -->
+          <div class="fg">
+            <label>Technical Skills <span class="label-hint">(tap to select)</span></label>
+            <div class="chips-wrap" id="skills-grid"></div>
+            <input type="hidden" id="skills"/>
+          </div>
+
+          <!-- Certified -->
+          <div class="fg">
+            <label>Certifications</label>
+            <div class="toggle-group">
+              <label class="toggle-opt" id="cert-no-label">
+                <input type="radio" name="certified" value="No" id="cert-no" checked/>
+                <span class="tog-box">No</span>
+              </label>
+              <label class="toggle-opt" id="cert-yes-label">
+                <input type="radio" name="certified" value="Yes" id="cert-yes"/>
+                <span class="tog-box">Yes, certified</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-predict" id="predict-btn">
+            <span id="predict-btn-text">⚡ Predict My Salary</span>
+            <div class="spin hidden" id="predict-loader"></div>
+          </button>
+        </form>
+
+      </div>
+    </div>
+
+    <!-- Right: result -->
+    <div class="predict-right" id="result-wrap">
+
+      <!-- Placeholder -->
+      <div class="result-empty" id="result-placeholder">
+        <div class="re-gfx">
+          <div class="re-ring re-ring1"></div>
+          <div class="re-ring re-ring2"></div>
+          <div class="re-ring re-ring3"></div>
+          <div class="re-icon">💡</div>
+        </div>
+        <h3>Your prediction awaits</h3>
+        <p>Complete the form to receive an AI salary estimate with market insights</p>
+      </div>
+
+      <!-- Result card -->
+      <div class="result-card panel hidden" id="result-card">
+        <div class="rc-top">
+          <div class="rc-label">Predicted Salary</div>
+          <div class="rc-badge" id="result-badge">High</div>
+        </div>
+
+        <div class="rc-salary">
+          <span class="rc-cur">$</span>
+          <span class="rc-num" id="salary-counter">0</span>
+          <span class="rc-yr">/yr</span>
+        </div>
+
+        <div class="rc-range">
+          <span>Likely range</span>
+          <span class="rc-range-val" id="range-val">—</span>
+        </div>
+
+        <!-- Percentile bar -->
+        <div class="pct-section">
+          <div class="pct-head">
+            <span>Market Percentile</span>
+            <span class="pct-num" id="pct-num">—</span>
+          </div>
+          <div class="pct-track">
+            <div class="pct-fill" id="pct-fill" style="width:0%"></div>
+            <div class="pct-thumb" id="pct-thumb" style="left:0%"></div>
+          </div>
+          <div class="pct-ticks"><span>0th</span><span>25th</span><span>50th</span><span>75th</span><span>100th</span></div>
+          <div class="pct-msg" id="pct-msg">—</div>
+        </div>
+
+        <!-- Skill breakdown (only if skills selected) -->
+        <div id="skill-breakdown-section" class="hidden">
+          <div class="sb-head">Your Skill Salary Boost</div>
+          <div id="skill-breakdown-list"></div>
+        </div>
+
+        <!-- Profile summary -->
+        <div class="rc-grid" id="rc-grid"></div>
+
+        <button class="btn-ghost-sm" onclick="resetPredict()" id="reset-btn">← Try different profile</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     VIEW: SKILL LAB
+════════════════════════════════════════════════════ -->
+<section class="view" id="view-skills">
+
+  <div class="skills-hero">
+    <div class="mesh-bg mini">
+      <div class="mesh-orb o1"></div>
+      <div class="mesh-orb o3"></div>
+    </div>
+    <div class="sh-inner">
+      <div class="hero-eyebrow"><span class="eyebrow-dot"></span>Powered by ML Model Inference</div>
+      <h2 class="sh-title">Skill <span class="grad-text">Impact Lab</span></h2>
+      <p class="sh-sub">Each score is computed by the AI model — we run a prediction with & without each skill and measure the salary delta in real-time.</p>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="skill-controls" id="skill-controls">
+    <div class="sc-filters">
+      <button class="filter-btn active" onclick="filterSkills('all', this)"   id="sf-all">All</button>
+      <button class="filter-btn" onclick="filterSkills('AI/ML', this)"        id="sf-aiml">AI / ML</button>
+      <button class="filter-btn" onclick="filterSkills('Cloud', this)"        id="sf-cloud">Cloud</button>
+      <button class="filter-btn" onclick="filterSkills('Language', this)"     id="sf-lang">Languages</button>
+      <button class="filter-btn" onclick="filterSkills('DevOps', this)"       id="sf-devops">DevOps</button>
+      <button class="filter-btn" onclick="filterSkills('Data', this)"         id="sf-data">Data</button>
+      <button class="filter-btn" onclick="filterSkills('Viz', this)"          id="sf-viz">Viz</button>
+    </div>
+    <div class="sc-sort">
+      <label>Sort by</label>
+      <div class="sel-wrap mini">
+        <select id="skill-sort" onchange="sortAndRenderSkills()">
+          <option value="delta">Salary Impact</option>
+          <option value="fp">Future-Proof Score</option>
+          <option value="count">Market Demand</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Baseline info -->
+  <div class="baseline-banner" id="baseline-banner">
+    <span class="bb-icon">ℹ️</span>
+    <span id="baseline-text">Loading baseline…</span>
+  </div>
+
+  <!-- Skill cards grid -->
+  <div class="skill-cards-grid" id="skill-cards-grid">
+    <!-- Populated by JS -->
+    <div class="skills-loading" id="skills-loading">
+      <div class="spin-lg"></div>
+      <p>Computing skill impact with AI model…</p>
+    </div>
+  </div>
+
+  <!-- Bottom: dual charts -->
+  <div class="skill-charts-row">
+    <div class="panel skill-chart-panel" id="sc-panel-1">
+      <div class="panel-head sm">
+        <h3>Salary Impact per Skill <span class="ph-tag">Model Delta</span></h3>
+      </div>
+      <div class="chart-box h280"><canvas id="chart-skill-delta"></canvas></div>
+    </div>
+    <div class="panel skill-chart-panel" id="sc-panel-2">
+      <div class="panel-head sm">
+        <h3>Future-Proof Score <span class="ph-tag">2024–25 Outlook</span></h3>
+      </div>
+      <div class="chart-box h280"><canvas id="chart-skill-fp"></canvas></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     VIEW: DASHBOARD
+════════════════════════════════════════════════════ -->
+<section class="view" id="view-dashboard">
+
+  <div class="db-header">
+    <h2>Market <span class="grad-text">Analytics</span></h2>
+    <p>Real salary data from 3,001 tech professionals across 5 countries</p>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-row" id="kpi-row">
+    <div class="kpi" id="kpi-1"><div class="kpi-ico">👥</div><div class="kpi-v" id="kpi-records">—</div><div class="kpi-l">Data Points</div></div>
+    <div class="kpi" id="kpi-2"><div class="kpi-ico">💰</div><div class="kpi-v" id="kpi-avg">—</div><div class="kpi-l">Avg Salary</div></div>
+    <div class="kpi" id="kpi-3"><div class="kpi-ico">📊</div><div class="kpi-v" id="kpi-median">—</div><div class="kpi-l">Median</div></div>
+    <div class="kpi" id="kpi-4"><div class="kpi-ico">🚀</div><div class="kpi-v" id="kpi-max">—</div><div class="kpi-l">Peak Salary</div></div>
+    <div class="kpi" id="kpi-5"><div class="kpi-ico">🤖</div><div class="kpi-v" id="kpi-r2">—</div><div class="kpi-l">Model R²</div></div>
+  </div>
+
+  <!-- Chart grid -->
+  <div class="chart-grid">
+    <div class="panel chart-panel" id="cp1">
+      <div class="panel-head sm"><h3>Avg Salary by Role <span class="ph-tag">Horizontal Bar</span></h3></div>
+      <div class="chart-box h240"><canvas id="chart-role"></canvas></div>
+    </div>
+    <div class="panel chart-panel" id="cp2">
+      <div class="panel-head sm"><h3>Salary Progression <span class="ph-tag">By Experience</span></h3></div>
+      <div class="chart-box h240"><canvas id="chart-exp"></canvas></div>
+    </div>
+    <div class="panel chart-panel" id="cp3">
+      <div class="panel-head sm"><h3>Industry Breakdown <span class="ph-tag">Bar</span></h3></div>
+      <div class="chart-box h240"><canvas id="chart-industry"></canvas></div>
+    </div>
+    <div class="panel chart-panel" id="cp4">
+      <div class="panel-head sm"><h3>Salary Distribution <span class="ph-tag">Bucket %</span></h3></div>
+      <div class="chart-box h240"><canvas id="chart-bucket"></canvas></div>
+    </div>
+    <div class="panel chart-panel" id="cp5">
+      <div class="panel-head sm"><h3>Career Level Path <span class="ph-tag">Growth</span></h3></div>
+      <div class="chart-box h240"><canvas id="chart-level"></canvas></div>
+    </div>
+    <div class="panel chart-panel" id="cp6">
+      <div class="panel-head sm"><h3>Salary by Country <span class="ph-tag">Geographic</span></h3></div>
+      <div class="chart-box h240"><canvas id="chart-country"></canvas></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- Toast -->
+<div class="toasts" id="toasts"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
